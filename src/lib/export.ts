@@ -1,14 +1,16 @@
 "use client";
 
 import type { AnalysisTask } from '@/lib/types';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
 
 function downloadFile(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
+a.href = url;
+a.download = filename;
   document.body.appendChild(a);
-  a.click();
+a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
@@ -51,4 +53,48 @@ export function exportToCsv(tasks: AnalysisTask[]) {
 
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
   downloadFile(blob, "sentiflow_analysis.csv");
+}
+
+export function exportToPdf(tasks: AnalysisTask[]) {
+  const doc = new jsPDF();
+
+  doc.text("SentiFlow Analysis Results", 14, 16);
+
+  const tableData = tasks
+    .filter(task => task.status === 'done' && task.result)
+    .map(task => {
+      const result = task.result!;
+      return [
+        task.text,
+        result.sentiment,
+        result.confidence.toFixed(2),
+        result.keywords.join(', '),
+        result.summary
+      ];
+    });
+
+  (doc as any).autoTable({
+    head: [['Text', 'Sentiment', 'Confidence', 'Keywords', 'Summary']],
+    body: tableData,
+    startY: 24,
+    headStyles: { fillColor: [41, 128, 185] },
+    styles: {
+      fontSize: 8,
+      cellPadding: 2,
+    },
+    columnStyles: {
+      0: { cellWidth: 40 },
+      1: { cellWidth: 20 },
+      2: { cellWidth: 20 },
+      3: { cellWidth: 30 },
+      4: { cellWidth: 'auto' },
+    },
+    didParseCell: (data: any) => {
+      if (data.column.index === 0 || data.column.index === 4) {
+        data.cell.styles.overflow = 'linebreak';
+      }
+    }
+  });
+
+  doc.save("sentiflow_analysis.pdf");
 }

@@ -22,7 +22,7 @@ import { analyzeTextSentiment } from "@/ai/flows/analyze-text-sentiment";
 import { extractKeySentimentDrivers } from "@/ai/flows/extract-key-sentiment-drivers";
 import { cn } from "@/lib/utils";
 import type { AnalysisTask, AnalysisResult, Sentiment } from "@/lib/types";
-import { exportToCsv, exportToJson } from "@/lib/export";
+import { exportToCsv, exportToJson, exportToPdf } from "@/lib/export";
 import ResultsTable from "@/components/sentiflow/results-table";
 import SentimentChart from "@/components/sentiflow/sentiment-chart";
 
@@ -246,7 +246,7 @@ export default function Home() {
                     <Button variant="outline" className="flex-1" onClick={() => exportToJson(completedTasks)}>
                       <FileJson className="mr-2 h-4 w-4" /> Export JSON
                     </Button>
-                    <Button variant="outline" className="flex-1" disabled>
+                    <Button variant="outline" className="flex-1" onClick={() => exportToPdf(completedTasks)}>
                       <Download className="mr-2 h-4 w-4" /> Export PDF
                     </Button>
                   </div>
